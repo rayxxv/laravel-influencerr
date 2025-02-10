@@ -1,15 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\ImageUploadRequest;
 use App\Models\image;
-use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\Response;
 
-class ImageController extends Controller
+class ImageController
 {
     public function upload(ImageUploadRequest $request){
         $file = $request->file('image');

@@ -39,6 +39,8 @@ use Laravel\Passport\HasApiTokens;
  * @property int $role_id
  * @property-read \App\Models\Role $role
  * @method static \Illuminate\Database\Eloquent\Builder|User whereRoleId($value)
+ * @property int $is_influencer
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereIsInfluencer($value)
  * @mixin \Eloquent
  */
 class User extends Authenticatable
@@ -54,7 +56,7 @@ class User extends Authenticatable
 
     public function role()
     {
-        return $this->belongsTo(Role::class);
+        return $this->hasOneThrough(Role::class, UserRole::class, 'user_id', 'id', 'id', 'role_id');
     }
 
     public function permissions()
@@ -66,5 +68,16 @@ class User extends Authenticatable
     {
         return $this->permissions()->contains($access);
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->is_influencer === 0;
+    }
+
+    public function isInfluencer(): bool
+    {
+        return $this->is_influencer === 1;
+    }
+
 
 }

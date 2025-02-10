@@ -1,14 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 
-class OrderController extends Controller
+class OrderController
 {
     public function index()
     {

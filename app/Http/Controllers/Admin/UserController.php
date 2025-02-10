@@ -1,19 +1,20 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\UpdateInfoRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UserCreateRequest;
+use App\Http\Requests\UserInfoRequest;
 use App\Http\Requests\UserUpdateRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Models\UserRole;
 use Illuminate\Support\Facades\Gate;
-use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\HttpFoundation\Response;
 
-class UserController extends Controller
+class UserController
 {
     public function index()
     {
@@ -35,8 +36,13 @@ class UserController extends Controller
     public function store(UserCreateRequest $request)
     {
         Gate::authorize('edit', 'users');
-        $user = User::create($request->only('first_name', 'last_name', 'email', 'role_id')
+        $user = User::create($request->only('first_name', 'last_name', 'email')
             + ['password' => Hash::make(1234),]);
+
+        UserRole::create([
+            'user_id' => $user->id,
+            'role_id' => $request->input('role_id'),
+        ]);
 
         return response(new UserResource($user), Response::HTTP_CREATED);
     }
@@ -46,7 +52,14 @@ class UserController extends Controller
         Gate::authorize('edit', 'users');
         $user = User::find($id);
 
-        $user->update($request->only('first_name', 'last_name', 'email', 'role_id'));
+        $user->update($request->only('first_name', 'last_name', 'email'));
+
+        UserRole::where('user_id', $user->id)->delete();
+
+        UserRole::create([
+            'user_id' => $user->id,
+            'role_id' => $request->input('role_id'),
+        ]);
 
         return response(new UserResource($user), Response::HTTP_ACCEPTED);
     }
@@ -56,35 +69,6 @@ class UserController extends Controller
         return response(null, 204);
     }
 
-    public function user()
-    {
-        $user = \Auth::user();
 
-        return (new UserResource($user))->additional([
-           'data' =>[
-               'permissions' => $user->permissions()
-           ]
-        ]);
-    }
-
-    public function updateInfo(UpdateInfoRequest$request)
-    {
-        $user = \Auth::user();
-
-        $user->update($request->only('first_name', 'last_name', 'email'));
-
-        return response(new UserResource($user), Response::HTTP_CREATED);
-    }
-
-    public function updatePassword(UpdatePasswordRequest$request)
-    {
-        $user = \Auth::user();
-
-        $user->update([
-            'password' => Hash::make($request->input('password'))
-        ]);
-
-        return response($user, Response::HTTP_ACCEPTED);
-    }
 
 }

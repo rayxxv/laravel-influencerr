@@ -4,7 +4,8 @@ namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
 use App\Models\User;
-use Gate;
+use Illuminate\Support\Facades\Gate;
+
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Laravel\Passport\AuthCode;
 use Laravel\Passport\Client;
@@ -31,9 +32,18 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        Passport::tokensExpireIn(now()->addMonths(300));
-        Passport::refreshTokensExpireIn(now()->addMonths(6000));
-        Passport::personalAccessTokensExpireIn(now()->addMonths(600));
+        Passport::tokensExpireIn(now()->addDays(1));
+        Passport::refreshTokensExpireIn(now()->addDays(1));
+        Passport::personalAccessTokensExpireIn(now()->addDays(1));
+
+        Passport::tokensCan([
+            'admin' => 'Admin access',
+            'influencer' => 'Influencer access',
+        ]);
+
+        Passport::setDefaultScope([
+            'admin', // Scope default jika tidak ada yang diberikan
+        ]);
 
         Gate::define('view', function (User $user, $model){
             //return true;

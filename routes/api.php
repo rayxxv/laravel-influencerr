@@ -1,15 +1,15 @@
 <?php
 
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ImageController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ImageController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PermissionController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UserController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Influencer\LinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-Route::apiResource('users', UserController::class);
+
 //Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //    return $request->user();
 //});
@@ -30,12 +30,24 @@ Route::apiResource('users', UserController::class);
 Route::post('login', [AuthController::class, 'login']);
 
 Route::post('register', [AuthController::class, 'register']);
-Route::group(['middleware' => 'auth:api'], function(){
+
+
+//Common
+Route::group([
+    'middleware' => 'auth:api'
+], function(){
+    Route::get('user', [AuthController::class, 'User']);
+    Route::put('users/info', [AuthController::class, 'updateInfo']);
+    Route::put('users/password', [AuthController::class, 'updatePassword']);
+});
+
+//Admin
+Route::group([
+    'middleware' => ['auth:api', 'scope:admin'],
+    'prefix' => 'admin',
+    ], function(){
     Route::post('logout', [AuthController::class, 'logout']);
-    Route::get('user', [UserController::class, 'User']);
     Route::get('chart', [DashboardController::class, 'chart']);
-    Route::put('users/info', [UserController::class, 'updateInfo']);
-    Route::put('users/password', [UserController::class, 'updatePassword']);
     Route::post('upload', [ImageController::class, 'upload']);
     Route::get('export', [OrderController::class, 'export']);
 
@@ -44,6 +56,21 @@ Route::group(['middleware' => 'auth:api'], function(){
     Route::apiResource('roles', RoleController::class);
     Route::apiResource('products', ProductController::class);
     Route::apiResource('orders', OrderController::class)->only('index', 'show');
+});
+//influencer
+Route::group([
+    'prefix' => 'influencer',
+    'namespace' => 'Influencer'
+], function(){
+    Route::get('products', [\App\Http\Controllers\Influencer\ProductController::class, 'index']);
+
+    Route::group([
+        'middleware' => ['auth:api', 'scope:influencer']
+    ], function(){
+       Route::post('links', [LinkController::class, 'store']);
+
+    });
+
 });
 
 
