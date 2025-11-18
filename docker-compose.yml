@@ -11,14 +11,16 @@ services:
             DB_DATABASE: influencer
             DB_USERNAME: root
             DB_PASSWORD: root
+            REDIS_HOST: redis
         ports:
             - 8000:8000
         volumes:
             - .:/app
         depends_on:
             - db
+            - redis
         networks:
-            - app
+            - my-network
 
 
     db:
@@ -33,7 +35,30 @@ services:
         ports:
             - 33066:3306
         networks:
-            - app
+            - my-network
+
+    redis:
+        container_name: redis
+        image: redis:latest
+        networks:
+            - my-network
+
+
+    mailhog_server:
+        image: mailhog/mailhog
+        container_name: cont_mailhog_server
+        #this is optional
+        tty: true
+        ports:
+            - '1025:1025'
+            - '8025:8025'
+        networks:
+            - my-network
+        #this is optional
+        #restart: always
+        restart: on-failure
+        #set the same network as the other services
 
 networks:
-    app:
+    my-network:
+        driver: bridge

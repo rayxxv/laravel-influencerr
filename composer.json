@@ -5,12 +5,15 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.1",
+        "php": "^8.2",
+        "cartalyst/stripe": "^2.4",
         "guzzlehttp/guzzle": "^7.2",
         "laravel/framework": "^10.10",
         "laravel/passport": "^12.3",
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
+        "phpstan/phpdoc-parser": "*",
+        "predis/predis": "^3.2",
         "symfony/finder": "^6.4",
         "symfony/http-foundation": "^6.4"
     },
